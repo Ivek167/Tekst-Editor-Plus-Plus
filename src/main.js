@@ -16,14 +16,8 @@ self.MonacoEnvironment = {
   }
 };
 
-
 import * as monaco from 'monaco-editor';
-
-
-
-
-
-
+import 'monaco-editor/min/vs/editor/editor.main.css';
 import { open, save } from '@tauri-apps/plugin-dialog';
 import { readTextFile, writeTextFile } from '@tauri-apps/plugin-fs';
 import { getCurrentWebview } from '@tauri-apps/api/webview';
@@ -45,8 +39,7 @@ const TRANSLATIONS = {
     untitled: 'Novi dokument',
     tipCloseTab: 'Zatvori karticu (Ctrl+W)',
     line: 'Red', col: 'Stupac',
-      words: 'Riječi', chars: 'Znakovi',
-
+    words: 'Riječi', chars: 'Znakovi',
     confirmClose: (name) => 'Dokument "' + name + '" ima nespremljene promjene. Svejedno zatvoriti?',
     errOpen: 'Greška pri otvaranju datoteke: ',
     errSave: 'Greška pri spremanju datoteke: '
@@ -67,8 +60,7 @@ const TRANSLATIONS = {
     untitled: 'Nov dokument',
     tipCloseTab: 'Zapri zavihek (Ctrl+W)',
     line: 'Vrstica', col: 'Stolpec',
-        words: 'Besede', chars: 'Znaki',
-
+    words: 'Besede', chars: 'Znaki',
     confirmClose: (name) => 'Dokument "' + name + '" ima neshranjene spremembe. Vseeno zaprem?',
     errOpen: 'Napaka pri odpiranju datoteke: ',
     errSave: 'Napaka pri shranjevanju datoteke: '
@@ -89,8 +81,7 @@ const TRANSLATIONS = {
     untitled: 'Untitled',
     tipCloseTab: 'Close tab (Ctrl+W)',
     line: 'Line', col: 'Col',
-        words: 'Words', chars: 'Characters',
-
+    words: 'Words', chars: 'Characters',
     confirmClose: (name) => 'Document "' + name + '" has unsaved changes. Close anyway?',
     errOpen: 'Error opening file: ',
     errSave: 'Error saving file: '
@@ -111,8 +102,7 @@ const TRANSLATIONS = {
     untitled: 'Senza titolo',
     tipCloseTab: 'Chiudi scheda (Ctrl+W)',
     line: 'Riga', col: 'Col',
-        words: 'Parole', chars: 'Caratteri',
-
+    words: 'Parole', chars: 'Caratteri',
     confirmClose: (name) => 'Il documento "' + name + '" ha modifiche non salvate. Chiudere comunque?',
     errOpen: 'Errore durante l\'apertura del file: ',
     errSave: 'Errore durante il salvataggio del file: '
@@ -133,8 +123,7 @@ const TRANSLATIONS = {
     untitled: 'Unbenannt',
     tipCloseTab: 'Tab schließen (Strg+W)',
     line: 'Zeile', col: 'Spalte',
-        words: 'Wörter', chars: 'Zeichen',
-
+    words: 'Wörter', chars: 'Zeichen',
     confirmClose: (name) => 'Das Dokument "' + name + '" hat ungespeicherte Änderungen. Trotzdem schließen?',
     errOpen: 'Fehler beim Öffnen der Datei: ',
     errSave: 'Fehler beim Speichern der Datei: '
@@ -155,8 +144,7 @@ const TRANSLATIONS = {
     untitled: 'Sans titre',
     tipCloseTab: 'Fermer l\'onglet (Ctrl+W)',
     line: 'Ligne', col: 'Col',
-        words: 'Mots', chars: 'Caractères',
-
+    words: 'Mots', chars: 'Caractères',
     confirmClose: (name) => 'Le document "' + name + '" contient des modifications non enregistrées. Fermer quand même ?',
     errOpen: 'Erreur lors de l\'ouverture du fichier : ',
     errSave: 'Erreur lors de l\'enregistrement du fichier : '
@@ -177,8 +165,7 @@ const TRANSLATIONS = {
     untitled: 'Bez tytułu',
     tipCloseTab: 'Zamknij kartę (Ctrl+W)',
     line: 'Wiersz', col: 'Kol',
-        words: 'Słowa', chars: 'Znaki',
-
+    words: 'Słowa', chars: 'Znaki',
     confirmClose: (name) => 'Dokument "' + name + '" ma niezapisane zmiany. Zamknąć mimo to?',
     errOpen: 'Błąd otwierania pliku: ',
     errSave: 'Błąd zapisywania pliku: '
@@ -211,14 +198,12 @@ const editor = monaco.editor.create(document.getElementById('editor-container'),
   automaticLayout: true,
   fontFamily: '"Cascadia Code", Consolas, "Courier New", monospace',
   fontSize: currentFontSize,
-  lineHeight: Math.round(currentFontSize * 1.5),
   fontLigatures: false,
   minimap: { enabled: false },
   lineNumbers: 'on',
   wordWrap: isWordWrap ? 'on' : 'off',
   wrappingStrategy: 'advanced'
 });
-
 
 let tabs = [];
 let activeTabId = null;
@@ -241,13 +226,13 @@ function updateFontSize(newSize) {
   localStorage.setItem('fontSize', currentFontSize);
   fontSizeLabel.textContent = currentFontSize + 'px';
   editor.updateOptions({
-    fontSize: currentFontSize,
-    lineHeight: Math.round(currentFontSize * 1.5)
+    fontSize: currentFontSize
   });
   monaco.editor.remeasureFonts();
   editor.layout();
   editor.render(true);
 }
+
 function updateWordCount() {
   const tr = t();
   const text = editor.getValue();
@@ -256,7 +241,6 @@ function updateWordCount() {
   const wordCount = trimmed === '' ? 0 : trimmed.split(/\s+/).length;
   wordCountLabel.textContent = tr.words + ': ' + wordCount + ' | ' + tr.chars + ': ' + charCount;
 }
-
 
 function applyUiLanguage() {
   const tr = t();
@@ -308,17 +292,14 @@ function applyUiLanguage() {
   cursorPosLabel.textContent = tr.line + ' ' + pos.lineNumber + ', ' + tr.col + ' ' + pos.column;
 
   renderTabs();
-  renderTabs();
   updateWordCount();
 }
-
 
 uiLangSelect.onchange = (e) => {
   currentUiLang = e.target.value;
   localStorage.setItem('uiLang', currentUiLang);
   applyUiLanguage();
 };
-
 const FILE_FILTERS = [
   { name: 'Tekstualna datoteka (*.txt)', extensions: ['txt'] },
   { name: 'JSON datoteka (*.json)', extensions: ['json'] },
@@ -341,21 +322,10 @@ function detectLanguage(filePath) {
   if (!filePath) return 'plaintext';
   const ext = filePath.split('.').pop().toLowerCase();
   const map = {
-    txt: 'plaintext',
-    log: 'plaintext',
-    ini: 'ini',
-    cfg: 'ini',
-    lua: 'lua',
-    html: 'html', htm: 'html',
-    css: 'css', scss: 'css',
-    js: 'javascript', ts: 'typescript',
-    json: 'json',
-    py: 'python',
-    xml: 'xml',
-    sql: 'sql',
-    yml: 'yaml', yaml: 'yaml',
-    rs: 'rust',
-    md: 'markdown'
+    txt: 'plaintext', log: 'plaintext', ini: 'ini', cfg: 'ini', lua: 'lua',
+    html: 'html', htm: 'html', css: 'css', scss: 'css',
+    js: 'javascript', ts: 'typescript', json: 'json', py: 'python',
+    xml: 'xml', sql: 'sql', yml: 'yaml', yaml: 'yaml', rs: 'rust', md: 'markdown'
   };
   return map[ext] || 'plaintext';
 }
@@ -409,14 +379,7 @@ function createNewTab(filePath = null, content = '') {
   const title = filePath ? getFileName(filePath) : (tr.untitled + ' ' + num);
 
   const model = monaco.editor.createModel(content, lang);
-  const tab = {
-    id,
-    title,
-    untitledNum: num,
-    filePath,
-    model,
-    isDirty: false
-  };
+  const tab = { id, title, untitledNum: num, filePath, model, isDirty: false };
 
   model.onDidChangeContent(() => {
     if (!tab.isDirty) {
@@ -440,10 +403,8 @@ function switchTab(id) {
   renderTabs();
   editor.layout();
   editor.focus();
-  editor.focus();
   updateWordCount();
 }
-
 
 function closeTab(id) {
   const index = tabs.findIndex(tb => tb.id === id);
@@ -473,6 +434,7 @@ editor.onDidChangeCursorPosition((e) => {
   const tr = t();
   cursorPosLabel.textContent = tr.line + ' ' + e.position.lineNumber + ', ' + tr.col + ' ' + e.position.column;
 });
+
 editor.onDidChangeModelContent(() => {
   updateWordCount();
 });
@@ -531,10 +493,7 @@ document.getElementById('btn-new').onclick = () => createNewTab();
 document.getElementById('btn-open').onclick = handleOpenFile;
 document.getElementById('btn-save').onclick = () => handleSaveFile(false);
 document.getElementById('btn-save-as').onclick = () => handleSaveFile(true);
-
-document.getElementById('btn-find').onclick = () => {
-  editor.trigger('keyboard', 'actions.find', null);
-};
+document.getElementById('btn-find').onclick = () => editor.trigger('keyboard', 'actions.find', null);
 
 document.getElementById('btn-wrap').onclick = () => {
   isWordWrap = !isWordWrap;
@@ -561,7 +520,6 @@ document.getElementById('btn-minimap').onclick = () => {
   editor.render(true);
 };
 
-
 monaco.editor.defineTheme('custom-light', {
   base: 'vs',
   inherit: true,
@@ -584,33 +542,22 @@ document.getElementById('btn-theme').onclick = () => {
   editor.render(true);
 };
 
-
 document.getElementById('btn-font-dec').onclick = () => updateFontSize(currentFontSize - 1);
 document.getElementById('btn-font-inc').onclick = () => updateFontSize(currentFontSize + 1);
 
 langSelect.onchange = (e) => {
   const tab = tabs.find(tb => tb.id === activeTabId);
-  if (tab) {
-    monaco.editor.setModelLanguage(tab.model, e.target.value);
-  }
+  if (tab) monaco.editor.setModelLanguage(tab.model, e.target.value);
 };
 
 window.addEventListener('keydown', (e) => {
   if (e.ctrlKey || e.metaKey) {
     const key = e.key.toLowerCase();
-    if (key === 'n') {
-      e.preventDefault();
-      createNewTab();
-    } else if (key === 'o') {
-      e.preventDefault();
-      handleOpenFile();
-    } else if (key === 's') {
-      e.preventDefault();
-      handleSaveFile(e.shiftKey);
-    } else if (key === 'w') {
-      e.preventDefault();
-      if (activeTabId) closeTab(activeTabId);
-    } else if (e.key === 'Tab') {
+    if (key === 'n') { e.preventDefault(); createNewTab(); }
+    else if (key === 'o') { e.preventDefault(); handleOpenFile(); }
+    else if (key === 's') { e.preventDefault(); handleSaveFile(e.shiftKey); }
+    else if (key === 'w') { e.preventDefault(); if (activeTabId) closeTab(activeTabId); }
+    else if (e.key === 'Tab') {
       e.preventDefault();
       if (tabs.length > 1) {
         const idx = tabs.findIndex(tb => tb.id === activeTabId);
@@ -642,9 +589,6 @@ document.fonts.ready.then(() => {
   editor.layout();
 });
 
-
-createNewTab();
-applyUiLanguage();
 createNewTab();
 applyUiLanguage();
 
