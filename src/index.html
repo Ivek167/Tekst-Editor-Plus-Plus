@@ -45,6 +45,23 @@
     #status-bar { padding: 4px 12px; font-size: 12px; background: #007acc; color: #ffffff; display: flex; justify-content: space-between; flex-shrink: 0; }
     .status-right { display: flex; gap: 18px; align-items: center; }
 
+    /* Potpuno skrivanje skrivenog textarea okvira od Monaca */
+    .monaco-editor textarea.inputarea,
+    .monaco-editor .inputarea {
+      position: fixed !important;
+      top: -9999px !important;
+      left: -9999px !important;
+      width: 1px !important;
+      height: 1px !important;
+      opacity: 0 !important;
+      border: none !important;
+      outline: none !important;
+      background: transparent !important;
+      color: transparent !important;
+      resize: none !important;
+    }
+
+
     /* Svijetla tema za pozadinu editora, tekst i kursor */
     body.light-mode .monaco-editor,
     body.light-mode .monaco-editor-background,
