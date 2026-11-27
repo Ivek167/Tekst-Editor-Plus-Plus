@@ -4,28 +4,6 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Tekst-Editor-Plus-Plus</title>
-      /* Osiguranje pozadine za kontekstni izbornik (desni klik) */
-    .monaco-menu-container, .monaco-menu {
-      background-color: #252526 !important;
-      color: #cccccc !important;
-      border: 1px solid #454545 !important;
-      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.5) !important;
-    }
-    .monaco-menu .monaco-action-bar.vertical .action-item:hover {
-      background-color: #094771 !important;
-      color: #ffffff !important;
-    }
-    body.light-mode .monaco-menu-container,
-    body.light-mode .monaco-menu {
-      background-color: #f3f3f3 !important;
-      color: #222222 !important;
-      border: 1px solid #cccccc !important;
-    }
-    body.light-mode .monaco-menu .monaco-action-bar.vertical .action-item:hover {
-      background-color: #0060c0 !important;
-      color: #ffffff !important;
-    }
-
   <style>
     *, *::before, *::after { box-sizing: border-box; }
     html, body { margin: 0; padding: 0; }
@@ -67,7 +45,7 @@
     #status-bar { padding: 4px 12px; font-size: 12px; background: #007acc; color: #ffffff; display: flex; justify-content: space-between; flex-shrink: 0; }
     .status-right { display: flex; gap: 18px; align-items: center; }
 
-    /* Svijetla tema za pozadinu editora, tekst, kursor i selekciju */
+    /* Svijetla tema za pozadinu editora, tekst i kursor */
     body.light-mode .monaco-editor,
     body.light-mode .monaco-editor-background,
     body.light-mode .monaco-editor .margin {
@@ -83,13 +61,61 @@
     body.light-mode .monaco-editor .line-numbers {
       color: #666666 !important;
     }
-    body.light-mode .monaco-editor .selected-text {
+
+    /* Selekcija teksta (označavanje mišem) */
+    .monaco-editor .view-overlays .selected-text {
+      position: absolute !important;
+      background-color: #264f78 !important;
+      pointer-events: none;
+    }
+    body.light-mode .monaco-editor .view-overlays .selected-text {
       background-color: #add6ff !important;
     }
-    .monaco-editor .selected-text {
-      background-color: #264f78;
+
+    /* Kontekstni izbornik (desni klik) */
+    .monaco-menu-container {
+      background-color: #252526 !important;
+      border: 1px solid #454545 !important;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.5) !important;
+      z-index: 2500 !important;
+    }
+    .monaco-menu .monaco-action-bar.vertical .actions-container {
+      list-style: none !important;
+      margin: 0 !important;
+      padding: 4px 0 !important;
+      display: flex !important;
+      flex-direction: column !important;
+    }
+    .monaco-menu .monaco-action-bar.vertical .action-item {
+      display: flex !important;
+      padding: 4px 16px !important;
+      cursor: pointer !important;
+      color: #cccccc !important;
+      font-size: 13px !important;
+    }
+    .monaco-menu .monaco-action-bar.vertical .action-item:hover {
+      background-color: #094771 !important;
+      color: #ffffff !important;
+    }
+    .monaco-menu .monaco-action-bar.vertical .action-label.separator {
+      border-bottom: 1px solid #454545 !important;
+      margin: 4px 0 !important;
+      width: 100% !important;
+      height: 1px !important;
     }
 
+    /* Svijetla tema za kontekstni izbornik */
+    body.light-mode .monaco-menu-container {
+      background-color: #f3f3f3 !important;
+      border: 1px solid #cccccc !important;
+    }
+    body.light-mode .monaco-menu .monaco-action-bar.vertical .action-item {
+      color: #222222 !important;
+    }
+    body.light-mode .monaco-menu .monaco-action-bar.vertical .action-item:hover {
+      background-color: #0060c0 !important;
+      color: #ffffff !important;
+    }
   </style>
 </head>
 <body>
