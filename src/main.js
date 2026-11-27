@@ -213,9 +213,9 @@ const editor = monaco.editor.create(document.getElementById('editor-container'),
   fontLigatures: false,
   minimap: { enabled: false },
   lineNumbers: 'on',
-  wordWrap: isWordWrap ? 'on' : 'off',
-  wrappingStrategy: 'advanced'
+  wordWrap: isWordWrap ? 'on' : 'off'
 });
+
 
 let tabs = [];
 let activeTabId = null;
