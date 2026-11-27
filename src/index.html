@@ -4,6 +4,28 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Tekst-Editor-Plus-Plus</title>
+      /* Osiguranje pozadine za kontekstni izbornik (desni klik) */
+    .monaco-menu-container, .monaco-menu {
+      background-color: #252526 !important;
+      color: #cccccc !important;
+      border: 1px solid #454545 !important;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.5) !important;
+    }
+    .monaco-menu .monaco-action-bar.vertical .action-item:hover {
+      background-color: #094771 !important;
+      color: #ffffff !important;
+    }
+    body.light-mode .monaco-menu-container,
+    body.light-mode .monaco-menu {
+      background-color: #f3f3f3 !important;
+      color: #222222 !important;
+      border: 1px solid #cccccc !important;
+    }
+    body.light-mode .monaco-menu .monaco-action-bar.vertical .action-item:hover {
+      background-color: #0060c0 !important;
+      color: #ffffff !important;
+    }
+
   <style>
     *, *::before, *::after { box-sizing: border-box; }
     html, body { margin: 0; padding: 0; }
