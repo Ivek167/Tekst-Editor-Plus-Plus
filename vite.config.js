@@ -4,7 +4,13 @@ export default defineConfig({
   root: 'src',
   build: {
     outDir: '../dist',
-    emptyOutDir: true
+    emptyOutDir: true,
+    cssCodeSplit: false,
+    rollupOptions: {
+      treeshake: {
+        moduleSideEffects: (id) => id.includes('monaco-editor') || id.endsWith('.css')
+      }
+    }
   },
   clearScreen: false,
   server: {
