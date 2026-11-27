@@ -68,8 +68,35 @@
       background-color: #264f78 !important;
       pointer-events: none;
     }
+    /* Sprječavanje preklapanja redova pri tipkanju u produkcijskom buildu */
+    .monaco-editor .view-lines {
+      white-space: pre !important;
+    }
+    .monaco-editor .view-line {
+      position: absolute !important;
+      width: 100%;
+    }
+    .monaco-editor .inputarea {
+      position: fixed !important;
+      opacity: 0 !important;
+      pointer-events: none !important;
+    }
+ 
     body.light-mode .monaco-editor .view-overlays .selected-text {
       background-color: #add6ff !important;
+    }
+    /* Sprječavanje preklapanja teksta pri tipkanju */
+    .monaco-editor .view-lines {
+      white-space: pre !important;
+    }
+    .monaco-editor .view-line {
+      position: absolute !important;
+      width: 100%;
+    }
+    .monaco-editor .inputarea {
+      position: fixed !important;
+      opacity: 0 !important;
+      pointer-events: none !important;
     }
 
     /* Kontekstni izbornik (desni klik) */
