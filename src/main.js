@@ -183,6 +183,19 @@ monaco.editor.defineTheme('custom-dark', {
   rules: [],
   colors: {
     'editor.background': '#1e1e1e',
+    'editor.selectionBackground': '#264f78'
+  }
+});
+
+monaco.editor.defineTheme('custom-light', {
+  base: 'vs',
+  inherit: true,
+  rules: [],
+  colors: {
+    'editor.background': '#ffffff',
+    'editor.foreground': '#1e1e1e',
+    'editorLineNumber.foreground': '#666666',
+    'editor.selectionBackground': '#add6ff'
   }
 });
 
@@ -518,17 +531,6 @@ document.getElementById('btn-minimap').onclick = () => {
   editor.layout();
   editor.render(true);
 };
-
-monaco.editor.defineTheme('custom-light', {
-  base: 'vs',
-  inherit: true,
-  rules: [],
-  colors: {
-    'editor.background': '#ffffff',
-    'editor.foreground': '#1e1e1e',
-    'editorLineNumber.foreground': '#666666'
-  }
-});
 
 document.getElementById('btn-theme').onclick = () => {
   isDark = !isDark;
