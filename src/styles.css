@@ -1,5 +1,3 @@
-@import "../node_modules/monaco-editor/min/vs/editor/editor.main.css";
-
 .logo.vanilla:hover {
   filter: drop-shadow(0 0 2em #ffe21c);
 }
@@ -57,9 +55,8 @@ a:hover {
 h1 {
   text-align: center;
 }
-
-input,
-button {
+input:not(.monaco-editor input),
+button:not(.monaco-editor button) {
   border-radius: 8px;
   border: 1px solid transparent;
   padding: 0.6em 1.2em;
@@ -72,21 +69,21 @@ button {
   box-shadow: 0 2px 2px rgba(0, 0, 0, 0.2);
 }
 
-button {
+button:not(.monaco-editor button) {
   cursor: pointer;
 }
 
-button:hover {
+button:not(.monaco-editor button):hover {
   border-color: #396cd8;
 }
 
-button:active {
+button:not(.monaco-editor button):active {
   border-color: #396cd8;
   background-color: #e8e8e8;
 }
 
-input,
-button {
+input:not(.monaco-editor input),
+button:not(.monaco-editor button) {
   outline: none;
 }
 
@@ -104,22 +101,20 @@ button {
     color: #24c8db;
   }
 
-  input,
-  button {
+  input:not(.monaco-editor input),
+  button:not(.monaco-editor button) {
     color: #ffffff;
     background-color: #0f0f0f98;
   }
 
-  button:active {
+  button:not(.monaco-editor button):active {
     background-color: #0f0f0f69;
   }
 }
 
 /* Zaštita Monaco Editora od globalnih stilova */
-.monaco-editor,
 .monaco-editor textarea,
-.monaco-editor .inputarea,
-.monaco-editor .view-line {
-  font-family: Consolas, "Courier New", monospace !important;
+.monaco-editor .inputarea {
   box-shadow: none !important;
+  border: none !important;
 }
