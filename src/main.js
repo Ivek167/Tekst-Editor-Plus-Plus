@@ -1,3 +1,19 @@
+const fixStyle = document.createElement('style');
+fixStyle.textContent = `
+  .monaco-editor .overflow-guard { position: relative !important; overflow: hidden !important; width: 100% !important; height: 100% !important; }
+  .monaco-editor .view-lines { position: relative !important; white-space: pre !important; }
+  .monaco-editor .view-line { position: absolute !important; width: 100% !important; }
+  .monaco-editor .margin { position: absolute !important; top: 0 !important; left: 0 !important; }
+  .monaco-editor .margin-view-overlays .line-numbers { position: absolute !important; text-align: right !important; }
+  .monaco-editor .view-overlays, .monaco-editor .lines-content { position: absolute !important; top: 0 !important; left: 0 !important; }
+  .monaco-editor .selected-text { position: absolute !important; background-color: #264f78 !important; }
+  body.light-mode .monaco-editor .selected-text { background-color: #add6ff !important; }
+  .monaco-editor .cursor { position: absolute !important; background-color: #aeafad !important; width: 2px !important; }
+  body.light-mode .monaco-editor .cursor { background-color: #000000 !important; }
+  .monaco-editor textarea.inputarea { opacity: 0 !important; position: absolute !important; left: -9999px !important; width: 1px !important; height: 1px !important; }
+`;
+document.head.appendChild(fixStyle);
+
 self.MonacoEnvironment = {
   getWorker(_, label) {
     if (label === 'json') {
