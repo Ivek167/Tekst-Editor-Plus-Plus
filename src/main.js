@@ -240,6 +240,165 @@ function updateFontSize(newSize) {
   editor.layout();
   editor.render(true);
 }
+function updateWordCount() {
+  const tr = t();
+  const text = editor.getValue();
+  const charCount = text.length;
+  const trimmed = text.trim();
+  const wordCount = trimmed === '' ? 0 : trimmed.split(/\s+/).length;
+  wordCountLabel.textContent = tr.words + ': ' + wordCount + ' | ' + tr.chars + ': ' + charCount;
+}
+
+function applyUiLanguage() {
+  const tr = t();
+  document.documentElement.lang = currentUiLang;
+
+  const btnNew = document.getElementById('btn-new');
+  btnNew.textContent = tr.btnNew;
+  btnNew.title = tr.tipNew;
+
+  const btnOpen = document.getElementById('btn-open');
+  btnOpen.textContent = tr.btnOpen;
+  btnOpen.title = tr.tipOpen;
+
+  const btnSave = document.getElementById('btn-save');
+  btnSave.textContent = tr.btnSave;
+  btnSave.title = tr.tipSave;
+
+  const btnSaveAs = document.getElementById('btn-save-as');
+  btnSaveAs.textContent = tr.btnSaveAs;
+  btnSaveAs.title = tr.tipSaveAs;
+
+  const btnFind = document.getElementById('btn-find');
+  btnFind.textContent = tr.btnFind;
+  btnFind.title = tr.tipFind;
+
+  document.getElementById('btn-wrap').textContent = isWordWrap ? tr.wrapOn : tr.wrapOff;
+  document.getElementById('btn-lines').textContent = showLineNumbers ? tr.linesOn : tr.linesOff;
+  document.getElementById('btn-minimap').textContent = showMinimap ? tr.minimapOn : tr.minimapOff;
+  document.getElementById('btn-theme').textContent = isDark ? tr.themeDark : tr.themeLight;
+
+  document.getElementById('btn-font-dec').title = tr.tipFontDec;
+  document.getElementById('btn-font-inc').title = tr.tipFontInc;
+  langSelect.title = tr.tipSyntax;
+  uiLangSelect.title = tr.tipUiLang;
+  document.getElementById('opt-plaintext').textContent = tr.optPlaintext;
+
+  tabs.forEach(tab => {
+    if (!tab.filePath && tab.untitledNum) {
+      tab.title = tr.untitled + ' ' + tab.untitledNum;
+    }
+  });
+
+  const activeTab = tabs.find(tb => tb.id === activeTabId);
+  if (activeTab) {
+    filePathLabel.textContent = activeTab.filePath || activeTab.title;
+  }
+
+  const pos = editor.getPosition() || { lineNumber: 1, column: 1 };
+  cursorPosLabel.textContent = tr.line + ' ' + pos.lineNumber + ', ' + tr.col + ' ' + pos.column;
+
+  renderTabs();
+  updateWordCount();
+}
+
+uiLangSelect.onchange = (e) => {
+  currentUiLang = e.target.value;
+  localStorage.setItem('uiLang', currentUiLang);
+  applyUiLanguage();
+};
+
+const FILE_FILTERS = [
+  { name: 'Tekstualna datoteka (*.txt)', extensions: ['txt'] },
+  { name: 'JSON datoteka (*.json)', extensions: ['json'] },
+  { name: 'Lua skripta (*.lua)', extensions: ['lua'] },
+  { name: 'Log datoteka (*.log)', extensions: ['log'] },
+  { name: 'HTML dokument (*.html, *.htm)', extensions: ['html', 'htm'] },
+  { name: 'CSS stilovi (*.css, *.scss)', extensions: ['css', 'scss'] },
+  { name: 'JavaScript / TypeScript (*.js, *.ts)', extensions: ['js', 'ts'] },
+  { name: 'XML datoteka (*.xml)', extensions: ['xml'] },
+  { name: 'SQL upit (*.sql)', extensions: ['sql'] },
+  { name: 'YAML konfiguracija (*.yml, *.yaml)', extensions: ['yml', 'yaml'] },
+  { name: 'Python skripta (*.py)', extensions: ['py'] },
+  { name: 'Rust izvorni kod (*.rs)', extensions: ['rs'] },
+  { name: 'Markdown dokument (*.md)', extensions: ['md'] },
+  { name: 'Konfiguracijske datoteke (*.ini, *.cfg, *.csv)', extensions: ['ini', 'cfg', 'csv'] },
+  { name: 'Sve datoteke (*.*)', extensions: ['*'] }
+];
+
+function detectLanguage(filePath) {
+  if (!filePath) return 'plaintext';
+  const ext = filePath.split('.').pop().toLowerCase();
+  const map = {
+    txt: 'plaintext', log: 'plaintext', ini: 'ini', cfg: 'ini', lua: 'lua',
+    html: 'html', htm: 'html', css: 'css', scss: 'css',
+    js: 'javascript', ts: 'typescript', json: 'json', py: 'python',
+    xml: 'xml', sql: 'sql', yml: 'yaml', yaml: 'yaml', rs: 'rust', md: 'markdown'
+  };
+  return map[ext] || 'plaintext';
+}
+
+function getFileName(filePath) {
+  if (!filePath) return null;
+  return filePath.split(/[/\\]/).pop();
+}
+
+function renderTabs() {
+  const tr = t();
+  tabsBar.innerHTML = '';
+  tabs.forEach(tab => {
+    const tabEl = document.createElement('div');
+    tabEl.className = 'tab' + (tab.id === activeTabId ? ' active' : '');
+    tabEl.title = tab.filePath || tab.title;
+
+    const titleSpan = document.createElement('span');
+    titleSpan.className = 'tab-title';
+    titleSpan.textContent = (tab.isDirty ? '* ' : '') + tab.title;
+
+    const closeBtn = document.createElement('span');
+    closeBtn.className = 'tab-close';
+    closeBtn.textContent = '×';
+    closeBtn.title = tr.tipCloseTab;
+    closeBtn.onclick = (e) => {
+      e.stopPropagation();
+      closeTab(tab.id);
+    };
+
+    tabEl.onclick = () => switchTab(tab.id);
+    tabEl.appendChild(titleSpan);
+    tabEl.appendChild(closeBtn);
+    tabsBar.appendChild(tabEl);
+  });
+}
+
+function createNewTab(filePath = null, content = '') {
+  if (filePath) {
+    const existing = tabs.find(tb => tb.filePath === filePath);
+    if (existing) {
+      switchTab(existing.id);
+      return;
+    }
+  }
+
+  const tr = t();
+  const id = Date.now() + Math.random();
+  const lang = detectLanguage(filePath);
+  const num = filePath ? null : untitledCounter++;
+  const title = filePath ? getFileName(filePath) : (tr.untitled + ' ' + num);
+
+  const model = monaco.editor.createModel(content, lang);
+  const tab = { id, title, untitledNum: num, filePath, model, isDirty: false };
+
+  model.onDidChangeContent(() => {
+    if (!tab.isDirty) {
+      tab.isDirty = true;
+      renderTabs();
+    }
+  });
+
+  tabs.push(tab);
+  switchTab(id);
+}
 function switchTab(id) {
   const tab = tabs.find(tb => tb.id === id);
   if (!tab) return;
@@ -430,10 +589,12 @@ createNewTab();
 applyUiLanguage();
 
 setTimeout(() => {
+  monaco.editor.setTheme('vs');
+  monaco.editor.setTheme('vs-dark');
   monaco.editor.remeasureFonts();
   editor.layout();
   editor.render(true);
-}, 100);
+}, 150);
 
 let resizeTimer;
 function forceEditorRefresh() {
