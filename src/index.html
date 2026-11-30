@@ -24,6 +24,7 @@
     .font-controls button { padding: 4px 8px; font-weight: bold; }
     #font-size-label { font-size: 12px; min-width: 34px; text-align: center; user-select: none; }
     body.light-mode #font-size-label { color: #222222; }
+
     /* Traka s karticama (Tabovi) */
     #tabs-bar { display: flex; background: #2d2d2d; border-bottom: 1px solid #1e1e1e; overflow-x: auto; min-height: 32px; align-items: flex-end; padding: 0 4px; gap: 2px; flex-shrink: 0; }
     body.light-mode #tabs-bar { background: #e1e1e1; border-bottom: 1px solid #cccccc; }
@@ -39,11 +40,70 @@
     .tab-title { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
     .tab-close { font-size: 14px; line-height: 1; padding: 1px 4px; border-radius: 3px; opacity: 0.7; }
     .tab-close:hover { background: #c42b1c; color: #ffffff; opacity: 1; }
-
     /* Editor i statusna traka */
     #editor-container { flex: 1; width: 100%; min-height: 0; overflow: hidden; position: relative; }
     #status-bar { padding: 4px 12px; font-size: 12px; background: #007acc; color: #ffffff; display: flex; justify-content: space-between; flex-shrink: 0; }
     .status-right { display: flex; gap: 18px; align-items: center; }
+
+    /* Osnovna Monaco pravila protiv preklapanja redova i za vidljivu selekciju */
+    .monaco-editor, .monaco-editor-background, .monaco-editor .inputarea.ime-input {
+      background-color: #1e1e1e;
+      color: #d4d4d4;
+    }
+    body.light-mode .monaco-editor, body.light-mode .monaco-editor-background {
+      background-color: #ffffff;
+      color: #000000;
+    }
+    .monaco-editor .overflow-guard {
+      position: relative !important;
+      overflow: hidden !important;
+      width: 100% !important;
+      height: 100% !important;
+    }
+    .monaco-editor .view-lines {
+      position: relative !important;
+      white-space: pre !important;
+    }
+    .monaco-editor .view-line {
+      position: absolute !important;
+      width: 100% !important;
+    }
+    .monaco-editor .margin {
+      position: absolute !important;
+      top: 0 !important;
+      left: 0 !important;
+    }
+    .monaco-editor .margin-view-overlays .line-numbers {
+      position: absolute !important;
+      text-align: right !important;
+    }
+    .monaco-editor .view-overlays, .monaco-editor .lines-content {
+      position: absolute !important;
+      top: 0 !important;
+      left: 0 !important;
+    }
+    .monaco-editor .selected-text {
+      position: absolute !important;
+      background-color: #264f78 !important;
+    }
+    body.light-mode .monaco-editor .selected-text {
+      background-color: #add6ff !important;
+    }
+    .monaco-editor .cursor {
+      position: absolute !important;
+      background-color: #aeafad !important;
+      width: 2px !important;
+    }
+    body.light-mode .monaco-editor .cursor {
+      background-color: #000000 !important;
+    }
+    .monaco-editor textarea.inputarea {
+      opacity: 0 !important;
+      position: absolute !important;
+      left: -9999px !important;
+      width: 1px !important;
+      height: 1px !important;
+    }
   </style>
 </head>
 <body>
