@@ -1,4 +1,4 @@
-name: Build Windows & Linux
+name: Build Portable App (Win & Linux)
 
 on:
   push:
@@ -6,41 +6,49 @@ on:
   workflow_dispatch:
 
 jobs:
-  build-tauri:
+  build:
     strategy:
-      fail-fast: false
+      fail-fast: false # Ako jedan padne, drugi svejedno završava
       matrix:
         include:
-          - platform: windows-latest
-            args: ''
-          - platform: ubuntu-22.04
-            args: ''
+          - os: windows-latest
+            artifact_name: Portable-Text-Editor-Windows
+            artifact_path: src-tauri/target/release/*.exe
+          - os: ubuntu-latest
+            artifact_name: Portable-Text-Editor-Linux
+            # Na Linuxu Tauri radi AppImage i binarnu datoteku bez ekstenzije
+            artifact_path: |
+              src-tauri/target/release/bundle/appimage/*.AppImage
+              src-tauri/target/release/bundle/deb/*.deb
 
-    runs-on: ${{ matrix.platform }}
+    runs-on: ${{ matrix.os }}
 
     steps:
-      - uses: actions/checkout@v4
+      - name: Preuzmi kod
+        uses: actions/checkout@v4
 
-      - name: Setup Node
+      - name: Instaliraj Linux sistemske pakete (samo za Ubuntu)
+        if: matrix.os == 'ubuntu-latest'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libwebkit2gtk-4.1-dev build-essential curl wget file libxdo-dev libssl-dev libayatana-appindicator3-dev librsvg2-dev
+
+      - name: Postavi Node.js
         uses: actions/setup-node@v4
         with:
           node-version: 20
 
-      - name: Install Rust stable
+      - name: Postavi Rust
         uses: dtolnay/rust-toolchain@stable
 
-      - name: Install Linux dependencies
-        if: matrix.platform == 'ubuntu-22.04'
-        run: |
-          sudo apt-get update
-          sudo apt-get install -y libwebkit2gtk-4.1-dev libappindicator3-dev librsvg2-dev patchelf
-
-      - name: Install frontend dependencies
+      - name: Instaliraj pakete
         run: npm install
 
-      - name: Build Tauri app
-        uses: tauri-apps/tauri-action@v0
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      - name: Kompajliraj Tauri aplikaciju
+        run: npm run tauri build
+
+      - name: Spremi gotovu aplikaciju za preuzimanje
+        uses: actions/upload-artifact@v4
         with:
-          args: ${{ matrix.args }}
+          name: ${{ matrix.artifact_name }}
+          path: ${{ matrix.artifact_path }}
